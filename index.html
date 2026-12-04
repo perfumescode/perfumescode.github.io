@@ -188,6 +188,29 @@
   <p class="warn" id="w2">النسبة المطلوبة أعلى من النسبة الحالية للمذيب.</p>
 </section>
 
+<section class="card">
+  <h2>حساب تخفيف الزيت العطري</h2>
+  <p class="sub">احسبي كمية الكحول اللازمة لتخفيف كمية معروفة من الزيت العطري إلى التركيز المطلوب.</p>
+
+  <div class="field">
+    <label for="c1"><span>كمية الزيت العطري</span><span class="unit">g</span></label>
+    <input id="c1" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="c2"><span>تركيز الزيت المطلوب في المزيج</span><span class="unit">%</span></label>
+    <input id="c2" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
+  </div>
+
+  <div class="result">
+    <p class="rlabel">كمية الكحول المطلوب إضافتها</p>
+    <div class="rvalue"><span id="r5">0</span><small>g</small></div>
+  </div>
+  <div class="rows">
+    <div class="row"><span>الكمية النهائية للمزيج</span><b><span id="r6">0</span><small>g</small></b></div>
+  </div>
+  <p class="warn" id="w3">التركيز المطلوب يجب أن يكون أكبر من صفر وأقل من أو يساوي ١٠٠٪.</p>
+</section>
+
 <details>
   <summary>المعادلات المستخدمة</summary>
   <div class="fx">
@@ -198,7 +221,12 @@
 total    = Q - oil
 solvent  = total * req_pct / cur_pct
 water    = total - solvent</code>
+    <div>٣) تخفيف الزيت العطري بالكحول</div>
+    <code>total   = oil_g * 100 / target_pct
+alcohol = total - oil_g</code>
     <div class="note">
+      <div><span class="v">oil_g</span> كمية الزيت العطري (g)</div>
+      <div><span class="v">target_pct</span> تركيز الزيت المطلوب في المزيج (%)</div>
       <div><span class="v">V</span> الكمية الإجمالية للكحول (ml)</div>
       <div><span class="v">C_current</span> نسبة تركيز الكحول الحالية (%)</div>
       <div><span class="v">C_required</span> نسبة تركيز الكحول المطلوبة (%)</div>
@@ -285,6 +313,18 @@ water    = total - solvent</code>
       set('r3', fmt(solvent));
       set('r4', fmt(total));
       if(water2 < 0) w2.className = 'warn on';
+    }
+    // 3) perfume oil dilution with alcohol
+    var og = num(document.getElementById('c1')),
+        tp = num(document.getElementById('c2')),
+        w3 = document.getElementById('w3');
+    w3.className = 'warn';
+    if(!isFinite(og) || !isFinite(tp)){ set('r5','0'); set('r6','0'); }
+    else if(tp <= 0){ set('r5','—'); set('r6','—'); w3.className = 'warn on'; }
+    else {
+      var tot3 = og * 100 / tp, alc = tot3 - og;
+      set('r5', fmt(alc)); set('r6', fmt(tot3));
+      if(alc < 0) w3.className = 'warn on';
     }
   }
   var inputs = document.querySelectorAll('input[type=text]');
