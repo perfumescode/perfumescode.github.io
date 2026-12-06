@@ -91,7 +91,7 @@ let S=load();function fixS(){if(S.ct==null)S.ct=CT;if(!S.pk){S.pk=1;if(!S.items.
 const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem('pcode_raw_v1',j)}catch(e){}try{if(window.Android)Android.putData(j)}catch(e){}if(typeof markDirty==='function')markDirty()};
 const by=g=>S.items.filter(i=>i.g===g);
 const get=id=>S.items.find(i=>i.id===id);
-let tab='calc',C={mon:1,start:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),batch:'',ad:0,alc:'',fx:'',addG:'',cat:CATS[0],oil:'',size:30,bottle:'',conc:20,fix:2,age:14,mult:2,qty:1,ship:0,packs:null,msg:'',cust:'',paid:null,dedId:''};
+let tab='calc',C={mon:1,start:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),batch:'',ad:0,alc:'',fx:'',addG:'',cat:CATS[0],oil:'',size:30,bottle:'',conc:20,fix:2,age:14,mult:2,qty:1,ship:0,packs:null,msg:'',cust:'',paid:null,dedId:'',pOv:''};
 
 function calc(){
   const ok=!!(get(C.oil)&&get(C.bottle)),oil=get(C.oil)||{name:'—',cost:0,qty:0,sup:''},bt=get(C.bottle)||{cost:0},alc=get(C.alc),fx=get(C.fx);
@@ -102,7 +102,7 @@ function calc(){
   if(+C.ship>0)rows.push(['الشحن',+C.ship]);
   if(+C.ad>0)rows.push(['مصاريف الدعاية (حصة الزجاجة)',+C.ad/Math.max(1,+C.qty)]);
   const cost=rows.reduce((s,r)=>s+r[1],0);
-  return{oil,bt,alc,fx,oilG,alcMl,fxMl,used,rows,cost,ok,price:cost*C.mult};
+  return{oil,bt,alc,fx,oilG,alcMl,fxMl,used,rows,cost,ok,price:(+C.pOv>0?+C.pOv:cost*C.mult)};
 }
 function view(){
   const nb=S.sales.filter(s=>s.ready&&!s.done&&s.ready-Date.now()<=7*864e5).length;document.querySelector('[data-t="batch"]').textContent='باتشات التعتيق'+(nb?' ('+nb+')':'');
@@ -138,10 +138,10 @@ function vCalc(){
   <div><label>اسم العميل (اختياري)</label><input id="cCust" placeholder="اسم العميل" value="${esc(C.cust||'')}"></div>
   <div><label>المدفوع (ج) – فاضي = دفع كامل</label><input type="number" id="cPaid" min="0" step="any" inputmode="decimal" value="${C.paid==null?'':C.paid}"></div></div>
   <label>المستلزمات المضمّنة في التكلفة ${ab('pack',1)}</label>
-  ${by('pack').map(p=>`<div class="chk"><input type="checkbox" data-p="${p.id}"${C.packs[p.id]?' checked':''}> <input class="pn" data-pn="${p.id}" value="${esc(p.name)}"><input class="pc" type="number" min="0" step="any" data-pc="${p.id}" value="${p.cost}"><small>ج</small><button class="ic r" data-dp="${p.id}" title="حذف">−</button></div>`).join('')}
+  ${by('pack').map(p=>`<div class="chk"><input type="checkbox" data-p="${p.id}"${C.packs[p.id]?' checked':''}> <input class="pn" data-pn="${p.id}" value="${esc(p.name)}"><input class="pc" type="number" min="0" step="any" data-pc="${p.id}" value="${p.cost}"><small>ج</small><input class="pc" type="number" min="0" step="any" data-pq="${p.id}" value="${p.qty}" title="الرصيد"><small>رصيد</small><button class="ic r" data-dp="${p.id}" title="حذف">−</button></div>`).join('')}
   <div class="btns"><button class="btn s" data-add="pack">＋ إضافة مستلزم جديد</button></div><div id="addp2"></div>
   <div class="btns"><button class="btn s" id="adBtn">＋ مصاريف دعاية (اختياري)</button></div><div id="adBox" style="display:${C.ad>0?'block':'none'}"><label>مبلغ الدعاية لهذه الدفعة (ج) – يُوزَّع على الزجاجات</label><input type="number" id="cAd" min="0" step="any" value="${C.ad||''}"></div>
-  <label>سعر البيع</label><select id="cMult">${[1,2,3,4,5,6].map(m=>`<option value="${m}"${m==C.mult?' selected':''}>${m==1?'سعر التكلفة (بدون ربح)':m==2?'ضعف التكلفة':m==3?'3 أضعاف التكلفة':m+' أضعاف التكلفة'}</option>`).join('')}</select></div>
+  <label>سعر البيع</label><select id="cMult">${[1,2,3,4,5,6].map(m=>`<option value="${m}"${m==C.mult?' selected':''}>${m==1?'سعر التكلفة (بدون ربح)':m==2?'ضعف التكلفة':m==3?'3 أضعاف التكلفة':m+' أضعاف التكلفة'}</option>`).join('')}</select></div><div class="card"><label>سعر بيع مخصص للزجاجة (ج) – اختياري، يلغي المضاعف ويقبل أي رقم أقل من التكلفة</label><input type="number" id="cPov" min="0" step="any" inputmode="decimal" value="${C.pOv===''?'':C.pOv}"></div>
   <div class="card" id="res"></div>`;
   $('cCat').onchange=e=>{C.cat=e.target.value;vCalc()};
   $('cSize').onchange=e=>{C.size=e.target.value;vCalc()};
@@ -155,10 +155,12 @@ function vCalc(){
   $('cCust').oninput=e=>{C.cust=e.target.value};$('cPaid').oninput=e=>{C.paid=e.target.value===''?null:Math.max(0,+e.target.value||0);res()};
   $('adBtn').onclick=()=>{$('adBox').style.display='block';$('cAd').focus()};$('cAd').oninput=e=>{C.ad=Math.max(0,+e.target.value||0);res()};
   $('cMult').onchange=e=>{C.mult=+e.target.value;res()};
+  $('cPov').oninput=e=>{C.pOv=e.target.value===''?'':Math.max(0,+e.target.value||0);res()};
   $('cAlc').onchange=e=>{C.alc=e.target.value;res()};$('cFx').onchange=e=>{C.fx=e.target.value;res()};
   document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{C.addG=b.dataset.add;addPanel()});
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>rmCur(b));
   document.querySelectorAll('[data-pc]').forEach(e=>e.oninput=()=>{const o=get(e.dataset.pc);if(o){o.cost=Math.max(0,+e.value||0);save();res()}});
+  document.querySelectorAll('[data-pq]').forEach(e=>e.oninput=()=>{const o=get(e.dataset.pq);if(o){o.qty=Math.max(0,+e.value||0);save();res()}});
   document.querySelectorAll('[data-pn]').forEach(e=>e.onchange=()=>{const o=get(e.dataset.pn);if(o&&e.value.trim()){o.name=e.value.trim();save();res()}});
   document.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>arm(b,()=>{S.items=S.items.filter(i=>i.id!==b.dataset.dp);delete C.packs[b.dataset.dp];save();vCalc()}));
   addPanel();
@@ -219,12 +221,13 @@ function sell(r,q){
   if(!r.ok){C.msgT='er';C.msg='اختر زيتًا وزجاجة أولًا لتسجيل البيع';res();return}
   const need=[[r.oil,r.oilG*q,'جم'],[r.bt,q,'']];
   if(r.alc)need.push([r.alc,r.alcMl*q,'مل']);if(r.fx)need.push([r.fx,r.fxMl*q,'مل']);
-  r.used.forEach(p=>need.push([p,q,'']));
+  const soft=r.used.map(p=>[p,q,'']);
   const short=need.find(([i,n])=>i.qty<n-1e-9);
   if(short){C.msgT='er';C.msg='المخزون غير كافٍ: '+short[0].name+' (المتاح '+f2(short[0].qty)+')';res();return}
   need.forEach(([i,n])=>i.qty=Math.round((i.qty-n)*1000)/1000);
+  const lowP=[];soft.forEach(([i,n])=>{if(i.qty<n-1e-9)lowP.push(i.name);i.qty=Math.max(0,Math.round((i.qty-n)*1000)/1000)});
   S.sales.unshift({id:uid(),d:Date.now(),name:r.oil.name,size:$('cSize').selectedOptions[0].text,conc:C.conc,q,cost:r.cost*q,ad:+C.ad||0,price:r.price*q,batch:C.batch||('B'+String(S.bn=(S.bn||0)+1).padStart(3,'0')),start:startMs(),age:ageDays(),ready:readyMs(),sup:r.oil.sup||'',cust:(C.cust||'').trim(),paid:(C.paid==null?Math.round(r.price*q*100)/100:Math.round(+C.paid*100)/100)});
-  save();C.batch='';C.cust='';C.paid=null;C.msgT='ok';C.msg='تم تسجيل البيع وخصم الكميات من المخزون ✓';vCalc();
+  save();C.batch='';C.cust='';C.paid=null;C.msgT='ok';C.msg='تم تسجيل البيع وخصم الكميات من المخزون ✓'+(lowP.length?' (رصيد '+lowP.join('، ')+' خلص، ضيفي مخزون من التغليف والمستلزمات)':'');vCalc();
 }
 function dedCard(){
   const it=C.dedId?get(C.dedId):null;if(!it)return '';
@@ -278,17 +281,20 @@ window.onRenPicked=t=>{
   const r=renApply(M);save();vInv('oil');
   const b2=document.getElementById('renBox');if(b2)b2.innerHTML='<div class="msg ok">تم تحديث '+r.chg+' صنف ✓'+(r.miss?' ('+r.miss+' صنف زي ما هو)':'')+'</div>';
 };
+function packCard(){const l=by('pack');return `<div class="card"><h2>إضافة مخزون تغليف (كرتونة وغيرها)</h2><div class="g2"><div><label>الصنف</label><select id="pkI">${l.map(p=>`<option value="${p.id}">${esc(p.name)} (الرصيد ${f2(p.qty)})</option>`).join('')}</select></div><div><label>العدد المضاف</label><input type="number" id="pkQ" min="0" step="any" inputmode="decimal"></div></div><div class="btns"><button class="btn" id="pkOk">＋ إضافة للرصيد</button></div><div class="msg" id="pkM"></div></div>`}
+function packBind(){const b=$('pkOk');if(!b)return;b.onclick=()=>{const o=get($('pkI').value),v=+$('pkQ').value||0;if(!o||v<=0){$('pkM').textContent='اكتبي العدد';return}o.qty=Math.round((o.qty+v)*1000)/1000;C.packs=null;save();vInv('pack')}}
 function vInv(g){
   const titles={oil:'زيوت العطور (الكمية بالجرام، السعر لكل كيلو)',bottle:'الزجاجات (بالعدد)',pack:'التغليف والمستلزمات (بالعدد)',alc:'الكحول والمثبت (الكمية بالمل، التكلفة لكل لتر)'};
   const gs=g==='alc'?['alc','fix']:[g];
   const list=S.items.filter(i=>gs.includes(i.g));
   const extra=g==='oil'?`<div><label>القسم</label><select id="nX">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>`:g==='bottle'?`<div><label>الحجم</label><select id="nX">${SIZES.map(s=>`<option value="${s[1]}">${s[0]}</option>`).join('')}</select></div>`:g==='alc'?`<div><label>النوع</label><select id="nX"><option value="alc">كحول</option><option value="fix">مثبت</option></select></div>`:'';
-  $('app').innerHTML=`${g==='oil'?dedCard():''}<div class="card"><h2>${titles[g]}</h2><div class="tw"><table><tr><th>الاسم</th>${g==='oil'?'<th>القسم</th>':''}<th>${g==='alc'?'التكلفة/لتر':g==='oil'?'السعر/كجم':'التكلفة'}</th><th>الكمية</th>${g==='oil'?'<th>تاريخ التعتيق</th><th>متعتق</th>':''}<th>المورد</th><th></th></tr>
+  $('app').innerHTML=`${g==='pack'?packCard():''}${g==='oil'?dedCard():''}<div class="card"><h2>${titles[g]}</h2><div class="tw"><table><tr><th>الاسم</th>${g==='oil'?'<th>القسم</th>':''}<th>${g==='alc'?'التكلفة/لتر':g==='oil'?'السعر/كجم':'التكلفة'}</th><th>الكمية</th>${g==='oil'?'<th>تاريخ التعتيق</th><th>متعتق</th>':''}<th>المورد</th><th></th></tr>
   ${list.map(i=>`<tr><td>${esc(i.name)}</td>${g==='oil'?`<td>${esc(i.cat)}</td>`:''}<td><input type="number" step="any" value="${i.cost}" data-i="${i.id}" data-f="cost"></td><td><input type="number" step="any" value="${i.qty}" data-i="${i.id}" data-f="qty" class="${i.qty<=(g==='oil'?50:5)?'low':''}">${i.u?`<small style="color:var(--mt,#999)"> ${esc(i.u)}</small>`:''}</td>${g==='oil'?`<td><input type="date" data-ag="${i.id}" value="${i.ag||''}"></td><td>${agTxt(i)||'—'}</td>`:''}<td><input class="sp" list="sups" data-sp="${i.id}" value="${esc(i.sup||'')}"></td><td>${g==='oil'?`<button class="btn s" data-ded="${i.id}">خصم كمية</button> `:''}<button class="btn d" data-del="${i.id}">حذف</button></td></tr>`).join('')}</table></div></div>
   <div class="card"><h2>إضافة صنف جديد</h2>${dl()}<div class="g2"><div><label>الاسم</label><input id="nN"></div><div><label>المورد (اختياري)</label><input id="nS" list="sups"></div>${extra}<div><label>${g==='oil'?'سعر الكيلو':g==='alc'?'التكلفة/لتر':'التكلفة'}</label><input id="nC" type="number" step="any"></div><div><label>الكمية</label><input id="nQ" type="number" step="any"></div></div>
   <div class="btns"><button class="btn" id="add">إضافة</button></div></div>${g==='oil'?impCard()+renCard():''}`;
   if(g==='oil')impBind('oil');
   if(g==='oil')dedBind();
+  if(g==='pack')packBind();
   if(g==='oil')renBind();
   document.querySelectorAll('[data-sp]').forEach(e=>e.onchange=()=>{get(e.dataset.sp).sup=e.value.trim();save()});
   document.querySelectorAll('[data-ag]').forEach(e=>e.onchange=()=>{const o=get(e.dataset.ag);if(o){o.ag=e.value||'';save();vInv('oil')}});
@@ -454,7 +460,7 @@ function vBackup(){
   $('app').innerHTML=`<div class="card"><h2>رسالة العملاء – بيانات التواصل</h2><p>يُضاف هذا النص أسفل عرض السعر المُرسَل للعملاء عبر واتساب. عدّله بما يناسبك أو امسحه.</p><textarea id="ctx" rows="9" style="width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px">${esc(S.ct||'')}</textarea><div class="btns"><button class="btn" id="ctS">حفظ</button><button class="btn s" id="ctD">استرجاع الافتراضي</button></div><div class="msg" id="ctM"></div></div>
   ${syncCard()}
   ${impCard()}
-  <div class="card"><h2>الخصوصية والنسخ الاحتياطي</h2><p>الإصدار 3.0</p><p>بياناتك تُحفظ على جهازك، ولو سجّلت دخول المزامنة بتترفع كمان لحسابك الخاص على السحابة. انسخ بياناتك دوريًا لتحميها من الفقد أو لنقلها لجهاز آخر.</p>
+  <div class="card"><h2>الخصوصية والنسخ الاحتياطي</h2><p>الإصدار 4.0</p><p>بياناتك تُحفظ على جهازك، ولو سجّلت دخول المزامنة بتترفع كمان لحسابك الخاص على السحابة. انسخ بياناتك دوريًا لتحميها من الفقد أو لنقلها لجهاز آخر.</p>
   <div class="btns"><button class="btn" id="bkF">💾 حفظ نسخة احتياطية (ملف)</button><button class="btn s" id="bkS">📤 مشاركة النسخة (واتساب/درايف)</button><button class="btn s" id="bkR">📥 استرجاع من ملف</button></div><div class="msg" id="bkM"></div><p>الملف بيتحفظ في مجلد التنزيلات (Download) باسم perfumes-code-backup. التطبيق كمان بيحتفظ تلقائيًا بآخر ٧ نسخ داخله.</p><div class="btns"><button class="btn" id="ex">نسخ البيانات</button><button class="btn s" id="im">استيراد من النص</button><button class="btn d" id="rs">مسح الكل</button></div>
   <label>النص</label><textarea id="bx" rows="6" style="width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px"></textarea><div class="msg" id="bm"></div></div>`;
   syncBind();impBind('backup');
