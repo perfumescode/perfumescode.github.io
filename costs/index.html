@@ -1499,8 +1499,9 @@ function view(){
 }
 function vCalc(){
   const ALL='__all';
-  let oils=C.cat===ALL?by('oil'):by('oil').filter(o=>o.cat===C.cat);
-  if(!oils.length&&by('oil').length){C.cat=ALL;oils=by('oil')}
+  const allOils=by('oil');
+  let oils=C.cat===ALL?allOils:allOils.filter(o=>!o.cat||o.cat===C.cat);
+  if(!oils.length&&allOils.length){C.cat=ALL;oils=allOils}
   if(!oils.find(o=>o.id===C.oil))C.oil=oils[0]?oils[0].id:'';
   const bts=by('bottle').filter(b=>b.size==C.size);
   if(!bts.find(b=>b.id===C.bottle))C.bottle=bts[0]?bts[0].id:'';
@@ -1508,7 +1509,7 @@ function vCalc(){
   if(!C.packs){C.packs={};by('pack').forEach(p=>C.packs[p.id]=true)}
   const sel=(arr,cur)=>arr.map(([v,t])=>`<option value="${v}"${v==cur?' selected':''}>${esc(t)}</option>`).join('');
   $('app').innerHTML=`<div class="hero"><img src="${LOGO}" alt="Perfumes Code"></div><div class="card"><h2>بيانات التسعير</h2>
-  <div class="g2"><div><label>القسم ${ab('cat')}</label><select id="cCat">${sel(CATS.map(c=>[c,c]).concat([[ALL,'كل الأقسام']]),C.cat)}</select></div>
+  <div class="g2"><div><label>القسم ${ab('cat')}</label><select id="cCat">${sel([...new Set((CATS||[]).concat(allOils.map(o=>o.cat).filter(Boolean)))].map(c=>[c,c]).concat([[ALL,'كل الأقسام']]),C.cat)}</select></div>
   <div><label>الزيت ${ab('oil')}</label><select id="cOil">${oils.length?sel(oils.map(o=>[o.id,oilLabel(o,oils)]),C.oil):'<option>لا توجد زيوت</option>'}</select></div>
   <div><label>حجم العبوة ${ab('size')}</label><select id="cSize">${sel(SIZES.map(s=>[s[1],s[0]]),C.size)}</select></div>
   <div><label>الزجاجة ${ab('bottle')}</label><select id="cBt">${bts.length?sel(bts.map(b=>[b.id,b.name+(b.sup?' – '+b.sup:'')]),C.bottle):'<option>أضف زجاجة بهذا الحجم</option>'}</select></div></div>
@@ -1842,7 +1843,7 @@ function impPlan(text){
   const iN=ix('اسم العطر بالعربي'),iQ=ix('الكمية'),iU=ix('الوحدة'),iS=ix('المورد المصري للزيت');
   if(iN<0||iQ<0||iS<0)return null;
   const have={};S.items.forEach(i=>{if(i.g==='oil'){const k2=norm(i.name)+'|'+norm(i.sup||'');have[k2]=(have[k2]||0)+1}});
-  const seen={},add=[];let noSup=0,bad=0,dup=0;const cat=(S.cats||[]).includes('مشترك')?'مشترك':(S.cats||['مشترك'])[0];
+  const seen={},add=[];let noSup=0,bad=0,dup=0;const cat=((S.cats||[]).find(c=>/مشترك/.test(c))||(S.cats||[])[0]||CATS[0]);
   R.slice(1).forEach(r=>{
     const name=r[iN]||'',sup=r[iS]||'',qn=parseFloat(String(r[iQ]||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,،]/g,'.')),u=iU>=0?(r[iU]||'').trim():'';
     if(!sup.trim()){noSup++;return}
