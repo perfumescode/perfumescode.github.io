@@ -11,7 +11,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tahoma,Arial,sans-serif;font-size:15px;padding-bottom:80px}
-header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 header h1{font-size:18px;margin:0;flex:1}
 header small{color:var(--mut);display:block;font-size:11px;font-weight:400}
 #menuBtn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;width:40px;height:40px;font-size:20px;cursor:pointer}
@@ -53,29 +53,53 @@ td input{padding:5px;width:80px}
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧴</text></svg>">
 <meta name="theme-color" content="#000000">
 </head>
-<body>
-<header><button id="menuBtn" aria-label="القائمة">☰</button><img class="lg" id="hlg" alt="Perfumes Code"><h1>Perfumes Code<small>حاسبة تكلفة العطور ومستحضرات التجميل</small><small id="syncSt"></small></h1></header>
+<style id="barcss">
+#bbar{position:fixed;right:0;left:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;z-index:31;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 18px #0008}
+#bbar button{flex:1;position:relative;background:none;border:0;color:var(--tx);font:inherit;font-size:11px;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;opacity:.62;transition:.15s}
+#bbar button+button:before{content:"";position:absolute;right:0;top:12px;bottom:12px;width:1px;background:var(--bd);opacity:.7}
+#bbar button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#bbar button.on{opacity:1;color:var(--pr);font-weight:700}
+#bbar button.on:after{content:"";position:absolute;top:0;right:18%;left:18%;height:3px;border-radius:0 0 3px 3px;background:var(--pr)}
+:root{--bbar-h:58px}
+#bar{bottom:calc(var(--bbar-h) + env(safe-area-inset-bottom,0px));z-index:32}
+#agHost{padding-bottom:calc(var(--bbar-h) + 40px)}
+header .ded{flex:1 0 100%;text-align:center;font-size:11px;line-height:1.6;color:var(--pr);opacity:.8;margin-top:2px;padding-top:6px;border-top:1px solid rgba(212,175,55,.16)}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+main#app{flex:1 0 auto;min-width:0}
+.ft{margin-top:auto;padding-bottom:calc(var(--bbar-h) + 10px)}
+body{padding-bottom:calc(var(--bbar-h) + 130px)}
+#menuBtn{display:none}
+nav{z-index:40}
+</style><body>
+<header><button id="menuBtn" aria-label="القائمة">☰</button><img class="lg" id="hlg" alt="Perfumes Code"><h1>Perfumes Code<small>حاسبة تكلفة العطور ومستحضرات التجميل</small><small id="syncSt"></small></h1><div class="ded">إهداء لوجه الله تعالى من د. وليد محمود – برفيومز كود</div></header>
 <div id="ov"></div>
 <nav id="nav">
 <h4>الأقسام</h4>
 <button data-t="hcalc">الحاسبة</button>
-<h4>التكاليف</h4>
-<button data-t="calc">حاسبة السعر</button>
-<button data-t="sales">سجل المبيعات</button>
-<button data-t="report">التقارير والطباعة</button>
+<button data-t="calc">التكاليف</button>
+<button data-t="aging">التعتيق</button>
+<button data-t="testers">التيسترات</button>
+<button data-t="agbackup">نسخة التعتيق الاحتياطية</button>
 <h4>المخزون</h4>
 <button data-t="oil">زيوت العطور</button>
 <button data-t="bottle">الزجاجات</button>
 <button data-t="pack">التغليف والمستلزمات</button>
 <button data-t="alc">الكحول والمثبت</button>
-<h4>التعتيق</h4>
-<button data-t="aging">باتشات التعتيق والتيسترات</button>
+<h4>التشغيل اليومي</h4>
+<button data-t="sales">سجل المبيعات</button>
+<button data-t="report">التقارير والطباعة</button>
 <button data-t="batch">متابعة الاستلام والجاهزية</button>
 <h4>الإعدادات</h4>
 <button data-t="backup">الإعدادات والنسخ الاحتياطي</button>
 </nav>
-<main id="app"></main><div id="bar"></div>
-<footer class="ft"><div>إهداء لوجه الله تعالى من د. وليد محمود – برفيومز كود</div><div><a href="https://wa.me/201016869514" target="_blank" rel="noopener">واتساب</a> · <a href="https://www.instagram.com/iperfumescode" target="_blank" rel="noopener">إنستجرام</a> · <a href="https://www.facebook.com/profile.php?id=61590385567275" target="_blank" rel="noopener">فيسبوك</a> · <a href="https://www.tiktok.com/@perfumes.code" target="_blank" rel="noopener">تيك توك</a></div></footer>
+<main id="app"></main><div id="bar"></div><div id="bbar">
+<button data-b="hcalc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="7" x2="16" y2="7"/><circle cx="8.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="15.5" cy="12" r="1"/><circle cx="8.5" cy="16.5" r="1"/><circle cx="12" cy="16.5" r="1"/><circle cx="15.5" cy="16.5" r="1"/></svg><span>الحاسبة</span></button>
+<button data-b="calc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><line x1="6" y1="12" x2="6" y2="12"/></svg><span>التكاليف</span></button>
+<button data-b="aging"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 4.5 4 5.5 4 9s-4 4.5-4 9M16 3c0 4.5-4 5.5-4 9s4 4.5 4 9"/></svg><span>التعتيق</span></button>
+<button data-b="testers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v3l2.2 3.2V20a1.5 1.5 0 0 1-1.5 1.5H9.3A1.5 1.5 0 0 1 7.8 20V8.2L10 5z"/><line x1="8" y1="13" x2="16" y2="13"/></svg><span>التيسترات</span></button>
+<button data-b="more"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><span>المزيد</span></button>
+</div>
+<footer class="ft"><div><a href="https://wa.me/201016869514" target="_blank" rel="noopener">واتساب</a> · <a href="https://www.instagram.com/iperfumescode" target="_blank" rel="noopener">إنستجرام</a> · <a href="https://www.facebook.com/profile.php?id=61590385567275" target="_blank" rel="noopener">فيسبوك</a> · <a href="https://www.tiktok.com/@perfumes.code" target="_blank" rel="noopener">تيك توك</a></div></footer>
 
 <script>
 /* ==========================================================================
@@ -177,13 +201,28 @@ td input{padding:5px;width:80px}
 
   /* --------------------------------------------------------------- التخزين */
   function blankState() {
-    return { v: 1, batches: [], done: {}, updatedAt: null };
+    return { v: 2, batches: [], testers: [], done: {}, updatedAt: null };
   }
 
   function normalizeState(raw) {
     var s = raw && typeof raw === 'object' ? raw : {};
     var out = blankState();
     out.batches = Array.isArray(s.batches) ? s.batches.map(normalizeBatch).filter(Boolean) : [];
+    out.testers = Array.isArray(s.testers) ? s.testers.map(normalizeTester).filter(Boolean) : [];
+    var seen = {};
+    out.testers.forEach(function (t) { seen[t.id] = 1; });
+    out.batches.forEach(function (b) {
+      (b.testers || []).forEach(function (t) {
+        if (!seen[t.id]) {
+          if (!t.itemName) t.itemName = b.itemName || '';
+          if (!t.itemCode) t.itemCode = b.itemCode || '';
+          if (!t.batchId) t.batchId = b.id;
+          out.testers.push(t);
+          seen[t.id] = 1;
+        }
+      });
+      b.testers = [];
+    });
     out.done = (s.done && typeof s.done === 'object') ? s.done : {};
     out.updatedAt = s.updatedAt || null;
     return out;
@@ -219,6 +258,9 @@ td input{padding:5px;width:80px}
     if (!t || typeof t !== 'object') return null;
     return {
       id: t.id || uid('t'),
+      itemName: t.itemName || '',
+      itemCode: t.itemCode || '',
+      batchId: t.batchId || '',
       name: t.name || '',
       type: t.type || '',
       conc: t.conc === undefined ? null : t.conc,
@@ -281,25 +323,26 @@ td input{padding:5px;width:80px}
           });
         }
       }
-      (b.testers || []).forEach(function (t) {
-        if (t.weekly === false) return;
-        var base = t.start || b.date;
-        if (!base) return;
-        for (var k = 1; k <= 12; k++) {
-          var d2 = addDaysDate(base, 7 * k);
-          if (!d2) continue;
-          d2.setHours(10, 0, 0, 0);
-          out.push({
-            id: 't:' + t.id + ':' + k,
-            at: d2.getTime(),
-            kind: 'tester',
-            batchId: b.id,
-            testerId: t.id,
-            title: 'تيستر: ' + (t.name || '') + ' — ' + name,
-            body: 'مراجعة التيستر «' + (t.name || '') + '» للصنف «' + name + '»'
-          });
-        }
-      });
+    });
+    (state.testers || []).forEach(function (t) {
+      if (t.weekly === false) return;
+      var base = t.start;
+      if (!base) return;
+      var tn = t.itemName || 'صنف بدون اسم';
+      for (var k = 1; k <= 12; k++) {
+        var d2 = addDaysDate(base, 7 * k);
+        if (!d2) continue;
+        d2.setHours(10, 0, 0, 0);
+        out.push({
+          id: 't:' + t.id + ':' + k,
+          at: d2.getTime(),
+          kind: 'tester',
+          testerId: t.id,
+          itemName: tn,
+          title: 'تيستر: ' + (t.name || '') + ' — ' + tn,
+          body: 'مراجعة التيستر «' + (t.name || '') + '» للصنف «' + tn + '»'
+        });
+      }
     });
     out.sort(function (a, b2) { return a.at - b2.at; });
     return out;
@@ -538,7 +581,7 @@ td input{padding:5px;width:80px}
         b.alcoholPrice === null || b.alcoholPrice === '' ? '' : Number(b.alcoholPrice),
         b.bottlePrice === null || b.bottlePrice === '' ? '' : Number(b.bottlePrice),
         b.agingMonths || 0,
-        (b.testers || []).length,
+        (state.testers || []).filter(function (t) { return (t.itemName || '') === (b.itemName || ''); }).length,
         b.notes || ''
       ]);
     });
@@ -548,16 +591,14 @@ td input{padding:5px;width:80px}
   function testerRows(state) {
     var head = ['اسم الصنف', 'كود الصنف', 'التيستر', 'النوع', 'التركيز %', 'التذكير الأسبوعي', 'تاريخ البداية', 'الملاحظات'];
     var rows = [head];
-    (state.batches || []).forEach(function (b) {
-      (b.testers || []).forEach(function (t) {
-        rows.push([
-          b.itemName || '', b.itemCode || '', t.name || '', t.type || '',
-          t.conc === null || t.conc === '' ? '' : Number(t.conc),
-          t.weekly === false ? 'متوقف' : 'مفعل',
-          t.start ? fmtDateAr(t.start) : (b.date ? fmtDateAr(b.date) : ''),
-          t.notes || ''
-        ]);
-      });
+    (state.testers || []).forEach(function (t) {
+      rows.push([
+        t.itemName || '', t.itemCode || '', t.name || '', t.type || '',
+        t.conc === null || t.conc === '' ? '' : Number(t.conc),
+        t.weekly === false ? 'متوقف' : 'مفعل',
+        t.start ? fmtDateAr(t.start) : '',
+        t.notes || ''
+      ]);
     });
     return rows;
   }
@@ -643,7 +684,7 @@ td input{padding:5px;width:80px}
     '.pca-btn.sm{font-size:12px;padding:6px 10px;border-radius:9px}',
     '.pca-btn.w{width:100%;display:block;text-align:center}',
     '.pca-btn:active{transform:scale(.985)}',
-    '.pca-fab{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:40;max-width:520px;width:calc(100% - 32px)}',
+    '.pca-fab{position:fixed;bottom:calc(var(--bbar-h) + 26px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:40;max-width:520px;width:calc(100% - 32px)}',
     '.pca-fab .pca-btn{box-shadow:0 8px 26px rgba(212,175,55,.22)}',
     '.pca-field{margin-bottom:11px}',
     '.pca-field label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:5px}',
@@ -697,8 +738,9 @@ td input{padding:5px;width:80px}
     var bridge = opts.bridge || root.AndroidAging || null;
     var state = store.read();
     var ui = {
-      view: 'batches', editId: null, batchId: null, testerId: null,
-      q: '', add: [], showLogo: opts.logo !== false, showImport: false
+      view: opts.initialView || 'batches', editId: null, batchId: null, testerId: null,
+      filterItem: '', pre: null,
+      q: '', add: [], showLogo: opts.logo !== false, showImport: false, showTabs: opts.tabs !== false
     };
     var toastTimer = null;
 
@@ -730,6 +772,28 @@ td input{padding:5px;width:80px}
       if (!b) return null;
       for (var i = 0; i < (b.testers || []).length; i++) if (b.testers[i].id === id) return b.testers[i];
       return null;
+    }
+
+    function findTesterById(id) {
+      for (var i = 0; i < (state.testers || []).length; i++) if (state.testers[i].id === id) return state.testers[i];
+      return null;
+    }
+
+    function testerCountFor(item) {
+      return (state.testers || []).filter(function (t) { return (t.itemName || '') === (item || ''); }).length;
+    }
+
+    function itemNames() {
+      var seen = {}, out = [];
+      (state.batches || []).forEach(function (b) {
+        var n = (b.itemName || '').trim();
+        if (n && !seen[n]) { seen[n] = 1; out.push(n); }
+      });
+      (state.testers || []).forEach(function (t) {
+        var n = (t.itemName || '').trim();
+        if (n && !seen[n]) { seen[n] = 1; out.push(n); }
+      });
+      return out.sort();
     }
 
     /* --------------------------------------------------- إشعارات النظام */
@@ -777,9 +841,10 @@ td input{padding:5px;width:80px}
 
     /* --------------------------------------------------------- أجزاء الواجهة */
     function headHtml(withTabs) {
+      var tt = ui.view === 'testers' ? 'التيسترات' : (ui.view === 'backup' ? 'نسخة احتياطية' : 'برنامج التعتيق');
       var h = '<div class="pca-head">';
       if (ui.showLogo && LOGO) h += '<img src="' + LOGO + '" alt="Perfumes Code">';
-      h += '<div class="t"><b>برنامج التعتيق</b><span>PERFUMES CODE</span></div></div>';
+      h += '<div class="t"><b>' + tt + '</b><span>PERFUMES CODE</span></div></div>';
       if (withTabs) {
         h += '<div class="pca-tabs">'
           + tabBtn('batches', 'التعتيق')
@@ -835,7 +900,7 @@ td input{padding:5px;width:80px}
       if (b.date) chips += '<span class="pca-chip">' + fmtDateAr(b.date) + '</span>';
       if (b.alcoholConc !== null && b.alcoholConc !== '') chips += '<span class="pca-chip">كحول ' + fmtNum(b.alcoholConc) + '%</span>';
       if (b.agingMonths) chips += '<span class="pca-chip g">تعتيق ' + monthLabel(b.agingMonths) + '</span>';
-      var tc = (b.testers || []).length;
+      var tc = (state.testers || []).filter(function (t) { return (t.itemName || '') === (b.itemName || ''); }).length;
       if (tc) chips += '<span class="pca-chip">' + tc + ' تيستر</span>';
       return '<div class="pca-card">'
         + '<div class="top"><div><div class="nm">' + esc(b.itemName || 'بدون اسم') + '</div>'
@@ -858,8 +923,9 @@ td input{padding:5px;width:80px}
             .join(' ').toLowerCase().indexOf(q) >= 0;
         });
       }
-      var h = headHtml(true) + dueBannerHtml();
+      var h = headHtml(ui.showTabs) + dueBannerHtml();
       h += '<input class="pca-search" id="pca-q" placeholder="ابحث باسم الصنف أو الكود أو المورد" value="' + esc(ui.q) + '">';
+      h += '<button class="pca-btn pri w" data-act="new" style="margin:0 0 12px">＋ دفعة تعتيق جديدة</button>';
       if (!state.batches.length) {
         h += '<div class="pca-empty">لا توجد دفعات تعتيق بعد.<br>اضغط «دفعة تعتيق جديدة» لتسجيل أول صنف.</div>';
       } else if (!list.length) {
@@ -868,7 +934,6 @@ td input{padding:5px;width:80px}
         h += '<div class="pca-mini" style="margin-bottom:8px">عدد الأصناف: ' + list.length + '</div>';
         list.forEach(function (b) { h += batchCardHtml(b); });
       }
-      h += '<div class="pca-fab"><button class="pca-btn pri w" data-act="new">＋ دفعة تعتيق جديدة</button></div>';
       return h;
     }
 
@@ -885,6 +950,9 @@ td input{padding:5px;width:80px}
         b = { itemName: '', itemCode: '', type: '', supplier: '', qty: null, date: todayISO(),
           alcoholType: '', alcoholConc: null, additives: [], ratio: null, water: null,
           oilPrice: null, alcoholPrice: null, bottlePrice: null, agingMonths: 0, notes: '', testers: [] };
+        if (ui.pre) {
+          for (var pk in ui.pre) if (Object.prototype.hasOwnProperty.call(ui.pre, pk)) b[pk] = ui.pre[pk];
+        }
         if (ui.add.length === 0) ui.add = [];
       } else {
         ui.add = (b.additives || []).slice();
@@ -959,30 +1027,36 @@ td input{padding:5px;width:80px}
     }
 
     function testersHomeHtml() {
-      var h = headHtml(true);
-      h += '<div class="pca-note" style="margin-bottom:12px">اختَر الصنف عشان تسجّل التيسترات بتاعته (٦ تيسترات كحد أقصى للصنف، كل واحد بتركيزه ونوعه وملاحظاته).</div>';
-      if (!state.batches.length) {
-        h += '<div class="pca-empty">سجّل دفعة تعتيق الأول، وبعدها تضيف لها التيسترات.</div>';
-        return h;
+      var h = headHtml(ui.showTabs);
+      h += '<div class="pca-note" style="margin-bottom:12px">التيسترات لوحدها: سجّلي التيستر بتركيزه ونوعه وتابعيه كل أسبوع بملاحظاته. ٦ تيسترات كحد أقصى للصنف، ومش لازم تكون فيه دفعة تعتيق.</div>';
+      h += '<button class="pca-btn pri w" data-act="newtester" style="margin:0 0 12px">＋ تيستر جديد</button>';
+      var all = (state.testers || []).slice().reverse();
+      if (!all.length) {
+        h += '<div class="pca-empty">لا توجد تيسترات بعد. اضغطي «＋ تيستر جديد».</div>';
       }
-      state.batches.slice().reverse().forEach(function (b) {
-        var tc = (b.testers || []).length;
-        h += '<div class="pca-card"><div class="top"><div><div class="nm">' + esc(b.itemName || 'بدون اسم') + '</div>'
-          + (b.itemCode ? '<div class="code">' + esc(b.itemCode) + '</div>' : '') + '</div>'
-          + '<span class="pca-chip ' + (tc ? 'g' : '') + '">' + tc + '/6</span></div>'
-          + '<div class="acts"><button class="pca-btn sm" data-act="gotester" data-id="' + esc(b.id) + '">إدارة التيسترات</button></div></div>';
+      var groups = {}, order = [];
+      all.forEach(function (t) {
+        var k = t.itemName || 'بدون صنف';
+        if (!groups[k]) { groups[k] = []; order.push(k); }
+        groups[k].push(t);
+      });
+      order.forEach(function (k) {
+        var arr = groups[k];
+        h += '<div class="pca-card"><div class="top"><div><div class="nm">' + esc(k) + '</div>'
+          + '<div class="code">' + arr.length + ' تيستر</div></div>'
+          + '<span class="pca-chip ' + (arr.length ? 'g' : '') + '">' + arr.length + '/6</span></div>'
+          + '<div class="acts"><button class="pca-btn sm" data-act="itemtesters" data-name="' + esc(k) + '">إدارة التيسترات</button></div></div>';
       });
       return h;
     }
 
     function testerListHtml() {
-      var b = findBatch(ui.batchId);
-      if (!b) { ui.view = 'testers'; return testersHomeHtml(); }
-      var list = b.testers || [];
+      var item = ui.filterItem || '';
+      var list = (state.testers || []).filter(function (t) { return (t.itemName || '') === item; });
       var h = '<div class="pca-sheet"><div class="in">';
-      h += '<div class="pca-sheetbar"><b>تيسترات: ' + esc(b.itemName || 'صنف') + '</b>'
+      h += '<div class="pca-sheetbar"><b>تيسترات: ' + esc(item || 'كل الأصناف') + '</b>'
         + '<button class="pca-btn sm gh" data-act="backtesters">رجوع</button></div>';
-      var due = dueReminders(state, Date.now()).filter(function (r) { return r.batchId === b.id; });
+      var due = dueReminders(state, Date.now()).filter(function (r) { return r.kind === 'tester' && (r.itemName || '') === item; });
       if (due.length) {
         h += '<div class="pca-banner"><h3><span>مستحق الآن</span><span class="pca-chip g">' + due.length + '</span></h3><ul>';
         due.forEach(function (r) {
@@ -1005,11 +1079,12 @@ td input{padding:5px;width:80px}
           + '<div class="acts">'
           + '<button class="pca-btn sm" data-act="savenotes" data-id="' + esc(t.id) + '">حفظ الملاحظات</button>'
           + '<button class="pca-btn sm gh" data-act="edittester" data-id="' + esc(t.id) + '">تعديل البيانات</button>'
+          + '<button class="pca-btn sm gh" data-act="tobatch" data-id="' + esc(t.id) + '">بدء تعتيق منه</button>'
           + '<button class="pca-btn sm dg" data-act="deltester" data-id="' + esc(t.id) + '">حذف</button>'
           + '</div></div>';
       });
       if (list.length < 6) {
-        h += '<div class="pca-fab"><button class="pca-btn pri w" data-act="newtester">＋ إضافة تيستر</button></div>';
+        h += '<button class="pca-btn pri w" data-act="newtester" style="margin:12px 0">＋ إضافة تيستر</button>';
       } else {
         h += '<div class="pca-note" style="text-align:center;margin-top:8px">وصلت للحد الأقصى: ٦ تيسترات للصنف.</div>';
       }
@@ -1018,17 +1093,21 @@ td input{padding:5px;width:80px}
     }
 
     function testerFormHtml() {
-      var b = findBatch(ui.batchId);
-      var t = ui.testerId ? findTester(b, ui.testerId) : null;
+      var t = ui.testerId ? findTesterById(ui.testerId) : null;
       var isNew = !t;
+      var item = ui.filterItem || '';
       if (isNew) {
-        t = { name: 'تيستر ' + (((b && b.testers) ? b.testers.length : 0) + 1), type: b ? (b.type || '') : '',
+        t = { itemName: item, name: 'تيستر ' + (testerCountFor(item) + 1), type: '',
           conc: null, notes: '', weekly: true, start: todayISO() };
       }
+      var names = itemNames();
       var h = '<div class="pca-sheet"><div class="in">';
       h += '<div class="pca-sheetbar"><b>' + (isNew ? 'تيستر جديد' : 'تعديل تيستر') + '</b>'
         + '<button class="pca-btn sm gh" data-act="backtolist">رجوع</button></div>';
-      h += '<div class="pca-sect"><h3>' + esc(b ? (b.itemName || 'صنف') : '') + '</h3>'
+      h += '<div class="pca-sect"><h3>الصنف والتيستر</h3>'
+        + '<div class="pca-field"><label for="t_item">اسم الصنف *</label><input id="t_item" list="pca-items" autocomplete="off" value="' + esc(t.itemName || item) + '"><datalist id="pca-items">'
+        + names.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('')
+        + '</datalist></div>'
         + field('t_name', 'اسم / رقم التيستر', t.name)
         + '<div class="pca-grid">'
         + field('t_type', 'النوع', t.type)
@@ -1044,9 +1123,8 @@ td input{padding:5px;width:80px}
     }
 
     function backupHtml() {
-      var testers = 0;
-      state.batches.forEach(function (b) { testers += (b.testers || []).length; });
-      var h = headHtml(true);
+      var testers = (state.testers || []).length;
+      var h = headHtml(ui.showTabs);
       h += '<div class="pca-sect"><h3>النسخ الاحتياطي</h3>'
         + '<div class="pca-row"><div class="l"><b>ملف Excel</b><small>كل الدفعات والتيسترات في ملف واحد تقدر تفتحه على الكمبيوتر</small></div></div>'
         + '<button class="pca-btn pri w" data-act="xlsx" style="margin:8px 0 12px">تصدير نسخة Excel</button>'
@@ -1061,7 +1139,7 @@ td input{padding:5px;width:80px}
       }
       h += '</div>';
       h += '<div class="pca-sect"><h3>حالة البيانات</h3>'
-        + '<div class="pca-row"><div class="l"><b>' + state.batches.length + ' دفعة تعتيق</b><small>' + testers + ' تيستر مسجل</small></div></div>'
+        + '<div class="pca-row"><div class="l"><b>' + state.batches.length + ' دفعة تعتيق</b><small>' + testers + ' تيستر مستقل</small></div></div>'
         + '<div class="pca-row"><div class="l"><b>آخر حفظ</b><small>' + (state.updatedAt ? esc(state.updatedAt.slice(0, 16).replace('T', ' ')) : '—') + '</small></div></div>'
         + '<div class="pca-note">البيانات محفوظة على الجهاز نفسه فقط، بدون إنترنت ولا حساب.</div>'
         + '</div>';
@@ -1126,19 +1204,23 @@ td input{padding:5px;width:80px}
         data.testers = [];
         state.batches.push(normalizeBatch(data));
       }
-      ui.view = 'batches'; ui.editId = null; ui.add = [];
+      ui.view = 'batches'; ui.editId = null; ui.add = []; ui.pre = null;
       save();
       toast('تم حفظ الدفعة');
     }
 
     function saveTester() {
-      var b = findBatch(ui.batchId);
-      if (!b) return;
+      var item = val('t_item').trim();
       var name = val('t_name').trim();
+      if (!item) { toast('اكتب اسم الصنف الأول'); return; }
       if (!name) { toast('اكتب اسم التيستر'); return; }
-      b.testers = b.testers || [];
-      if (!ui.testerId && b.testers.length >= 6) { toast('الحد الأقصى ٦ تيسترات للصنف'); return; }
+      var cur = ui.testerId ? findTesterById(ui.testerId) : null;
+      var others = (state.testers || []).filter(function (x) {
+        return (x.itemName || '') === item && (!cur || x.id !== cur.id);
+      });
+      if (others.length >= 6) { toast('الحد الأقصى ٦ تيسترات للصنف'); return; }
       var data = {
+        itemName: item,
         name: name,
         type: val('t_type').trim(),
         conc: num(val('t_conc')),
@@ -1147,15 +1229,15 @@ td input{padding:5px;width:80px}
         notes: val('t_notes').trim(),
         updatedAt: new Date().toISOString()
       };
-      if (ui.testerId) {
-        var t = findTester(b, ui.testerId);
-        if (t) for (var k in data) if (Object.prototype.hasOwnProperty.call(data, k)) t[k] = data[k];
+      if (cur) {
+        for (var k in data) if (Object.prototype.hasOwnProperty.call(data, k)) cur[k] = data[k];
       } else {
         data.id = uid('t');
         data.createdAt = new Date().toISOString();
-        b.testers.push(normalizeTester(data));
+        state.testers = state.testers || [];
+        state.testers.push(normalizeTester(data));
       }
-      ui.view = 'testerList'; ui.testerId = null;
+      ui.view = 'testerList'; ui.testerId = null; ui.filterItem = item;
       save();
       toast('تم حفظ التيستر');
     }
@@ -1180,7 +1262,7 @@ td input{padding:5px;width:80px}
       if (act === 'tab') { ui.view = el.getAttribute('data-tab'); ui.showImport = false; render(); return; }
       if (act === 'new') { ui.view = 'form'; ui.editId = null; ui.add = []; render(); return; }
       if (act === 'edit') { ui.view = 'form'; ui.editId = id; render(); return; }
-      if (act === 'back') { ui.view = 'batches'; ui.editId = null; ui.add = []; render(); return; }
+      if (act === 'back') { ui.view = 'batches'; ui.editId = null; ui.add = []; ui.pre = null; render(); return; }
       if (act === 'savebatch') { saveBatch(); return; }
       if (act === 'addadd') {
         var ai = container.querySelector('#f_addIn');
@@ -1199,24 +1281,35 @@ td input{padding:5px;width:80px}
         }
         return;
       }
-      if (act === 'gotester') { ui.batchId = id; ui.view = 'testerList'; render(); return; }
+      if (act === 'gotester') {
+        var gb = findBatch(id);
+        ui.filterItem = gb ? (gb.itemName || '') : '';
+        ui.view = 'testerList'; render(); return;
+      }
+      if (act === 'itemtesters') { ui.filterItem = el.getAttribute('data-name') || ''; ui.view = 'testerList'; render(); return; }
       if (act === 'backtesters') { ui.view = 'testers'; render(); return; }
       if (act === 'newtester') { ui.testerId = null; ui.view = 'testerForm'; render(); return; }
+      if (act === 'tobatch') {
+        var tt = findTesterById(id);
+        if (tt) {
+          ui.pre = { itemName: tt.itemName || '', type: tt.type || '', ratio: (tt.conc === null || tt.conc === '' ? null : tt.conc), date: tt.start || todayISO() };
+          ui.editId = null; ui.add = []; ui.view = 'form'; render();
+        }
+        return;
+      }
       if (act === 'edittester') { ui.testerId = id; ui.view = 'testerForm'; render(); return; }
       if (act === 'backtolist') { ui.view = 'testerList'; ui.testerId = null; render(); return; }
       if (act === 'savetester') { saveTester(); return; }
       if (act === 'deltester') {
-        var bb = findBatch(ui.batchId);
-        if (bb && confirm('حذف التيستر؟')) {
-          bb.testers = (bb.testers || []).filter(function (x) { return x.id !== id; });
+        if (confirm('حذف التيستر؟')) {
+          state.testers = (state.testers || []).filter(function (x) { return x.id !== id; });
           save(); toast('تم الحذف');
         }
         return;
       }
       if (act === 'savenotes') {
-        var b2 = findBatch(ui.batchId);
         var ta = container.querySelector('[data-notes="' + id + '"]');
-        var t2 = findTester(b2, id);
+        var t2 = findTesterById(id);
         if (t2 && ta) { t2.notes = ta.value; t2.updatedAt = new Date().toISOString(); save(); toast('تم حفظ الملاحظات'); }
         return;
       }
@@ -1301,6 +1394,7 @@ td input{padding:5px;width:80px}
   }
 
   root.PerfumesAging.mount = mount;
+  root.PerfumesAging.VERSION = 2;
   root.PerfumesAging.LOGO = LOGO;
   root.PerfumesAging._test = { injectCss: injectCss, CSS: CSS };
 
@@ -1322,7 +1416,7 @@ function seed(){return{items:[],sales:[]}}
 function load(){try{const r=localStorage.getItem('pcode_raw_v1');if(r)return JSON.parse(r)}catch(e){}try{if(window.Android){const r=Android.getData();if(r)return JSON.parse(r)}}catch(e){}return seed()}
 const CT='لأي استفسار:\n\n📲 واتساب: https://wa.me/201016869514\n\n📸 إنستجرام: https://www.instagram.com/iperfumescode\n\n📘 فيسبوك: https://www.facebook.com/profile.php?id=61590385567275\n\n🎵 تيك توك: https://www.tiktok.com/@perfumes.code';
 const norm=n=>String(n==null?'':n).replace(/\s+/g,' ').trim();
-let S=load();function fixS(){if(S.sv==null)S.sv=2;if(S.ct==null)S.ct=CT;if(!S.pk){S.pk=1;if(!S.items.some(i=>i.g==='pack'))['كرتونة','ستيكر','شنطة','تغليف','بخاخ'].forEach(n=>S.items.push({id:uid(),g:'pack',name:n,cost:0,qty:0}))}S.cats=(S.cats||DC.slice()).map(c=>c==='مشترك'?'مشترك (UNISEX)':c);S.sizes=S.sizes||DS.map(s=>s.slice());CATS=S.cats;SIZES=S.sizes;(S.items||[]).forEach(i=>{if(i.g==='oil'&&i.cat==='مشترك')i.cat='مشترك (UNISEX)'})}fixS();
+let S=load();function fixS(){if(S.sv==null)S.sv=3;if(S.ct==null)S.ct=CT;if(!S.pk){S.pk=1;if(!S.items.some(i=>i.g==='pack'))['كرتونة','ستيكر','شنطة','تغليف','بخاخ'].forEach(n=>S.items.push({id:uid(),g:'pack',name:n,cost:0,qty:0}))}S.cats=(S.cats||DC.slice()).map(c=>c==='مشترك'?'مشترك (UNISEX)':c);S.sizes=S.sizes||DS.map(s=>s.slice());CATS=S.cats;SIZES=S.sizes;(S.items||[]).forEach(i=>{if(i.g==='oil'&&i.cat==='مشترك')i.cat='مشترك (UNISEX)'})}fixS();
 const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem('pcode_raw_v1',j)}catch(e){}try{if(window.Android)Android.putData(j)}catch(e){}if(typeof markDirty==='function')markDirty()};
 const by=g=>S.items.filter(i=>i.g===g);
 const get=id=>S.items.find(i=>i.id===id);
@@ -1356,9 +1450,9 @@ function agingImport(){
     if(!window.PerfumesAging)return;
     const st=PerfumesAging.blankState();
     const catOf=n=>{const o=S.items.find(i=>i.g==='oil'&&norm(i.name)===norm(n));return o&&o.cat?o.cat:'مشترك (UNISEX)'};
+    const dstr=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
     (S.sales||[]).forEach(s=>{
       if(!s.ready)return;
-      const dstr=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
       const d0=s.start||s.d||Date.now();
       const m=Math.min(6,Math.max(0,Math.round(Math.max(0,s.ready-d0)/864e5/30.44)));
       st.batches.push({id:'imp_'+s.id,itemName:s.name||'',itemCode:'',type:catOf(s.name),supplier:s.sup||'',qty:s.q||1,date:dstr(d0),alcoholType:'',alcoholConc:'',additives:[],ratio:s.conc||'',water:'',oilPrice:'',alcoholPrice:'',bottlePrice:'',agingMonths:m,notes:'',createdAt:new Date().toISOString(),testers:[]});
@@ -1379,18 +1473,29 @@ function armReminders(){
     AndroidAging.scheduleReminders(JSON.stringify(list));
   }catch(e){}
 }
-function vAging(){
+function vAging(startTab){
   agingImport();
   $('app').innerHTML='<div id="agHost"></div>';
   if(AG){try{AG.destroy()}catch(e){}AG=null}
   if(!window.PerfumesAging){$('app').innerHTML='<div class="card"><p>تعذر تحميل قسم التعتيق</p></div>';return}
-  AG=PerfumesAging.mount($('agHost'),{storageKey:'pc_aging_v1',bridge:(window.AndroidAging||null),logo:false});
+  AG=PerfumesAging.mount($('agHost'),{storageKey:'pc_aging_v1',bridge:(window.AndroidAging||null),logo:false,tabs:false,initialView:startTab||'batches'});
   armReminders();
 }
+function bbMark(){
+  document.querySelectorAll('#bbar button').forEach(b=>b.classList.toggle('on',b.dataset.b===tab));
+}
+function setBarH(){var b=document.getElementById('bbar');if(b&&b.offsetHeight)document.documentElement.style.setProperty('--bbar-h',b.offsetHeight+'px')}
+setBarH();window.addEventListener('resize',setBarH);
+document.querySelectorAll('#bbar button').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.b;
+  if(k==='more'){$('nav').classList.add('open');$('ov').classList.add('show');return}
+  go(k);
+});
 function view(){
   const nb=S.sales.filter(s=>s.ready&&!s.done&&s.ready-Date.now()<=7*864e5).length;document.querySelector('[data-t="batch"]').textContent='متابعة الاستلام والجاهزية'+(nb?' ('+nb+')':'');
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('act',b.dataset.t===tab));
-  $('bar').innerHTML='';if(tab==='hcalc')vHCalc();else if(tab==='aging')vAging();else if(tab==='calc')vCalc();else if(tab==='sales')vSales();else if(tab==='batch')vBatch();else if(tab==='report')vReport();else if(tab==='backup')vBackup();else vInv(tab);
+  $('bar').innerHTML='';if(tab==='hcalc')vHCalc();else if(tab==='aging'||tab==='testers')vAging(tab==='testers'?'testers':'batches');else if(tab==='agbackup')vAging('backup');else if(tab==='calc')vCalc();else if(tab==='sales')vSales();else if(tab==='batch')vBatch();else if(tab==='report')vReport();else if(tab==='backup')vBackup();else vInv(tab);
+  bbMark();
 }
 function vCalc(){
   const ALL='__all';
@@ -1613,17 +1718,42 @@ const REPCSS='.rep{background:#fff;color:#000;border-radius:10px;padding:16px}.r
 let RP={t:'all',item:'',from:'',to:'',th:{oil:100,liq:1000,unit:10},need:{}};
 const tb=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
 const sum=l=>l.reduce((a,s)=>({n:a.n+1,q:a.q+s.q,p:a.p+s.price,c:a.c+s.cost,ad:a.ad+(s.ad||0)}),{n:0,q:0,p:0,c:0,ad:0});
-const sumTbl=t=>tb(['عدد العمليات','عدد الزجاجات','المبيعات','التكلفة (شاملة الدعاية)','منها الدعاية','صافي الربح','هامش الربح'],[[t.n,t.q,f2(t.p),f2(t.c),f2(t.ad),'<b>'+f2(t.p-t.c)+'</b>',t.p?Math.round((t.p-t.c)/t.p*100)+'%':'—']]);
+const sumTbl=t=>tb(['عدد العمليات','عدد الزجاجات','المبيعات','التكلفة (بدون الدعاية)','الدعاية','صافي الربح قبل الدعاية','صافي الربح بعد الدعاية','هامش الربح'],[[t.n,t.q,f2(t.p),f2(t.c),f2(t.ad),'<b>'+f2(t.p-t.c)+'</b>','<b>'+f2(t.p-t.c-t.ad)+'</b>',t.p?Math.round((t.p-t.c-t.ad)/t.p*100)+'%':'—']]);
 const stockVal=i=>((i.g==='oil'||i.g==='alc'||i.g==='fix')?i.qty/1000:i.qty)*i.cost;
 const paidOf=s=>s.paid==null?(+s.price||0):+s.paid;
 const dueOf=s=>Math.max(0,Math.round(((+s.price||0)-paidOf(s))*100)/100);
 const agDays=o=>{if(!o||!o.ag)return null;const a=new Date(o.ag+'T00:00:00').getTime();if(!isFinite(a))return null;const t=new Date();t.setHours(0,0,0,0);const d=Math.round((t.getTime()-a)/864e5);return d<0?null:d};
 const agTxt=o=>{const d=agDays(o);return d==null?'':(d===0?'اليوم':d+' يوم')};
 const oilLabel=(o,l)=>{const dup=(l||[]).filter(x=>norm(x.name)===norm(o.name)).length>1;return norm(o.name)+(dup&&o.sup?' · '+norm(o.sup):'')+(agTxt(o)?' · متعتق '+agTxt(o):'')};
-const SH=['الباتش','التاريخ','العطر','الحجم/التركيز','كمية','بيع','صافي الربح','جاهز في'];
-const salesRows=l=>l.map(s=>[esc(s.batch||'—'),fd(s.d),esc(s.name),esc(s.size)+' / '+s.conc+'%',s.q,f2(s.price),f2(s.price-s.cost),s.ready?fd(s.ready):'—']);
-function repCust(){
-  const l=S.sales.slice().sort((a,b)=>a.d-b.d);
+const SH=['الباتش','التاريخ','العطر','الحجم/التركيز','كمية','بيع','الدعاية','صافي الربح بعد الدعاية','جاهز في'];
+const salesRows=l=>l.map(s=>[esc(s.batch||'—'),fd(s.d),esc(s.name),esc(s.size)+' / '+s.conc+'%',s.q,f2(s.price),f2(s.ad||0),f2(s.price-s.cost-(s.ad||0)),s.ready?fd(s.ready):'—']);
+function costsHtml(l){
+  const val=g=>by(g).reduce((a,i)=>a+stockVal(i),0),cnt=g=>by(g).length;
+  const inv=[
+    ['زيوت العطور',cnt('oil'),f2(val('oil'))],
+    ['الزجاجات',cnt('bottle'),f2(val('bottle'))],
+    ['التغليف والمستلزمات',cnt('pack'),f2(val('pack'))],
+    ['الكحول والمثبت',cnt('alc')+cnt('fix'),f2(val('alc')+val('fix'))]
+  ];
+  const totInv=val('oil')+val('bottle')+val('pack')+val('alc')+val('fix'),totCnt=cnt('oil')+cnt('bottle')+cnt('pack')+cnt('alc')+cnt('fix');
+  inv.push(['<b>الإجمالي</b>','<b>'+totCnt+'</b>','<b>'+f2(totInv)+'</b>']);
+  const t=sum(l);
+  const per=t.q?f2(t.c/t.q):'—';
+  return '<h3>قيمة المخزون حسب المجموعة</h3>'+tb(['المجموعة','عدد الأصناف','قيمة المخزون (ج)'],inv)
+    +'<h3>تكاليف الفترة ('+per+' ج للزجاجة)</h3>'
+    +tb(['البند','القيمة'],[
+      ['تكلفة البضاعة المبيعة (زيت + كحول + مثبت + زجاجة + تغليف)',f2(t.c)+' ج'],
+      ['الدعاية',f2(t.ad)+' ج'],
+      ['إجمالي التكلفة',f2(t.c+t.ad)+' ج'],
+      ['المبيعات',f2(t.p)+' ج'],
+      ['صافي الربح بعد الدعاية','<b>'+f2(t.p-t.c-t.ad)+'</b> ج'],
+      ['عدد الزجاجات',f2(t.q)]
+    ]);
+}
+function repCust(dueOnly){
+  const l0=S.sales.slice().sort((a,b)=>a.d-b.d);
+  const l=dueOnly?l0.filter(s=>dueOf(s)>0):l0;
+  if(dueOnly&&!l.length)return '<p>لا يوجد عملاء عليهم متبقي ✓</p>';
   const T=l.reduce((a,s)=>a+(+s.price||0),0),P=l.reduce((a,s)=>a+paidOf(s),0),D=l.reduce((a,s)=>a+dueOf(s),0);
   const byC={};l.forEach(s=>{const k=norm(s.cust)||'بدون اسم';(byC[k]=byC[k]||[]).push(s)});
   const crows=Object.keys(byC).sort().map(k=>{const g=byC[k];
@@ -1658,11 +1788,11 @@ function repHtml(){
   const l=repSales(),names=repNames(),per=(RP.from||RP.to)?'الفترة: '+(RP.from?fd(new Date(RP.from+'T00:00:00')):'البداية')+' – '+(RP.to?fd(new Date(RP.to+'T00:00:00')):'اليوم'):'كل الفترات';
   let body='';
   if(RP.t==='all'){
-    const rows=names.map(n=>{const t=sum(l.filter(s=>s.name===n));return[esc(n),t.q,f2(t.p),f2(t.c),f2(t.p-t.c)]}).filter(r=>r[1]);
-    body=`<h3>الملخص الإجمالي</h3>${sumTbl(sum(l))}<h3>المبيعات حسب الصنف</h3>${rows.length?tb(['الصنف','الكمية','المبيعات','التكلفة','صافي الربح'],rows):'<p>—</p>'}<h3>تفاصيل العمليات</h3>${l.length?tb(SH,salesRows(l)):'<p>لا توجد مبيعات في الفترة.</p>'}<h3>المخزون الحالي</h3>${tb(['الصنف','النوع','المورد','الرصيد','متعتق (يوم)','قيمة الرصيد (ج)'],S.items.map(i=>[esc(i.name),GN[i.g],esc(i.sup||'—'),f2(i.qty)+({oil:' جم',alc:' مل',fix:' مل'}[i.g]||''),agTxt(i)||'—',f2(stockVal(i))]))}`;
-  }else if(RP.t==='cust')body=repCust();else if(RP.t==='buy')body=buyHtml();else if(RP.t==='item')body=names.length?itemBlock(RP.item||names[0],l):'<p>لا توجد أصناف.</p>';
+    const rows=names.map(n=>{const t=sum(l.filter(s=>s.name===n));return[esc(n),t.q,f2(t.p),f2(t.c),f2(t.ad),'<b>'+f2(t.p-t.c-t.ad)+'</b>']}).filter(r=>r[1]);
+    body=`<h3>الملخص الإجمالي</h3>${sumTbl(sum(l))}<h3>المبيعات حسب الصنف</h3>${rows.length?tb(['الصنف','الكمية','المبيعات','التكلفة','الدعاية','صافي الربح بعد الدعاية'],rows):'<p>—</p>'}<h3>تفاصيل العمليات</h3>${l.length?tb(SH,salesRows(l)):'<p>لا توجد مبيعات في الفترة.</p>'}<h3>المخزون الحالي</h3>${tb(['الصنف','النوع','المورد','الرصيد','متعتق (يوم)','قيمة الرصيد (ج)'],S.items.map(i=>[esc(i.name),GN[i.g],esc(i.sup||'—'),f2(i.qty)+({oil:' جم',alc:' مل',fix:' مل'}[i.g]||''),agTxt(i)||'—',f2(stockVal(i))]))}`;
+  }else if(RP.t==='cust')body=repCust();else if(RP.t==='due')body=repCust(true);else if(RP.t==='costs')body=costsHtml(l);else if(RP.t==='buy')body=buyHtml();else if(RP.t==='item')body=names.length?itemBlock(RP.item||names[0],l):'<p>لا توجد أصناف.</p>';
   else body=names.map(n=>itemBlock(n,l)).join('');
-  return `<div class="rh"><img src="${EMB}" alt=""><div><h2>Perfumes Code – ${RP.t==='cust'?'تقرير مجمع (المدفوع والمتبقي)':RP.t==='all'?'تقرير إجمالي':RP.t==='item'?'تقرير صنف':RP.t==='buy'?'قائمة شراء':'تقرير كل الأصناف'}</h2><small>${RP.t==='cust'?'كل العمليات – كل الفترات':RP.t==='buy'?'الأصناف عند الحد المنخفض أو أقل':per} · تاريخ الطباعة ${fd(Date.now())}</small></div></div>${body}`}
+  return `<div class="rh"><img src="${EMB}" alt=""><div><h2>Perfumes Code – ${RP.t==='cust'?'تقرير مجمع (المدفوع والمتبقي)':RP.t==='due'?'تقرير المتبقيات':RP.t==='costs'?'تقرير التكاليف والمخزون':RP.t==='all'?'تقرير إجمالي':RP.t==='item'?'تقرير صنف':RP.t==='buy'?'قائمة شراء':'تقرير كل الأصناف'}</h2><small>${RP.t==='cust'?'كل العمليات – كل الفترات':RP.t==='buy'?'الأصناف عند الحد المنخفض أو أقل':per} · تاريخ الطباعة ${fd(Date.now())}</small></div></div>${body}`}
 async function repSave(){
   const m=$('rM');
   try{    const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Perfumes Code</title><style>body{font-family:Cairo,Tahoma,Arial,sans-serif;margin:0;padding:12px;background:#fff}.noprint{display:none}'+REPCSS+'</style></head><body onload="setTimeout(function(){window.print()},400)"><div class="rep">'+repHtml()+'</div></body></html>';
@@ -1672,7 +1802,7 @@ async function repSave(){
 function vReport(){
   const names=repNames();if(!RP.item||!names.includes(RP.item))RP.item=names[0]||'';
   $('app').innerHTML=`<div class="card noprint"><h2>التقارير والطباعة</h2>
-  <div class="g2"><div><label>نوع التقرير</label><select id="rT">${[['cust','تقرير مجمع – المدفوع والمتبقي'],['all','إجمالي'],['item','صنف محدد'],['every','كل الأصناف (صفحة لكل صنف)'],['buy','قائمة شراء – المخزون المنخفض']].map(([v,t])=>`<option value="${v}"${RP.t===v?' selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="g2"><div><label>نوع التقرير</label><select id="rT">${[['cust','تقرير مجمع – المدفوع والمتبقي'],['all','إجمالي'],['item','صنف محدد'],['every','كل الأصناف (صفحة لكل صنف)'],['buy','قائمة شراء – المخزون المنخفض'],['due','المتبقيات فقط – عملاء عليهم فلوس'],['costs','التكاليف والمخزون']].map(([v,t])=>`<option value="${v}"${RP.t===v?' selected':''}>${t}</option>`).join('')}</select></div>
   <div><label>الصنف (للتقرير المحدد)</label><select id="rI">${names.map(n=>`<option${n===RP.item?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
   <div><label>من تاريخ (اختياري)</label><input type="date" id="rF" value="${RP.from}"></div><div><label>إلى تاريخ (اختياري)</label><input type="date" id="rTo" value="${RP.to}"></div>
   <div><label>حد الزيوت (جم)</label><input type="number" id="rH1" min="0" value="${RP.th.oil}"></div><div><label>حد الكحول والمثبت (مل)</label><input type="number" id="rH2" min="0" value="${RP.th.liq}"></div><div><label>حد الزجاجات والمستلزمات (عدد)</label><input type="number" id="rH3" min="0" value="${RP.th.unit}"></div><div><label>&nbsp;</label><small>الحدود تُستخدم في «قائمة شراء» فقط</small></div></div>
@@ -1743,7 +1873,7 @@ function vBackup(){
   $('app').innerHTML=`<div class="card"><h2>رسالة العملاء – بيانات التواصل</h2><p>يُضاف هذا النص أسفل عرض السعر المُرسَل للعملاء عبر واتساب. عدّله بما يناسبك أو امسحه.</p><textarea id="ctx" rows="9" style="width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px">${esc(S.ct||'')}</textarea><div class="btns"><button class="btn" id="ctS">حفظ</button><button class="btn s" id="ctD">استرجاع الافتراضي</button></div><div class="msg" id="ctM"></div></div>
   ${syncCard()}
   ${impCard()}
-  <div class="card"><h2>الخصوصية والنسخ الاحتياطي</h2><p>الإصدار 5.0</p><p>بياناتك تُحفظ على جهازك، ولو سجّلت دخول المزامنة بتترفع كمان لحسابك الخاص على السحابة. انسخ بياناتك دوريًا لتحميها من الفقد أو لنقلها لجهاز آخر.</p>
+  <div class="card"><h2>الخصوصية والنسخ الاحتياطي</h2><p>الإصدار 5.1</p><p>بياناتك تُحفظ على جهازك، ولو سجّلت دخول المزامنة بتترفع كمان لحسابك الخاص على السحابة. انسخ بياناتك دوريًا لتحميها من الفقد أو لنقلها لجهاز آخر.</p>
   <div class="btns"><button class="btn" id="bkF">💾 حفظ نسخة احتياطية (ملف)</button><button class="btn s" id="bkS">📤 مشاركة النسخة (واتساب/درايف)</button><button class="btn s" id="bkR">📥 استرجاع من ملف</button></div><div class="msg" id="bkM"></div><p>الملف بيتحفظ في مجلد التنزيلات (Download) باسم perfumes-code-backup. التطبيق كمان بيحتفظ تلقائيًا بآخر ٧ نسخ داخله.</p><div class="btns"><button class="btn" id="ex">نسخ البيانات</button><button class="btn s" id="im">استيراد من النص</button><button class="btn d" id="rs">مسح الكل</button></div>
   <label>النص</label><textarea id="bx" rows="6" style="width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px"></textarea><div class="msg" id="bm"></div></div>`;
   syncBind();impBind('backup');
