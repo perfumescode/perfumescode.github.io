@@ -1432,12 +1432,12 @@ let S=load();function fixS(){if(S.sv==null)S.sv=3;if(S.ct==null)S.ct=CT;if(!S.pk
 const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem('pcode_raw_priv_v1',j)}catch(e){}try{if(window.Android)Android.putData(j)}catch(e){}if(typeof markDirty==='function')markDirty()};
 const by=g=>S.items.filter(i=>i.g===g);
 const get=id=>S.items.find(i=>i.id===id);
-let tab='calc',C={mon:1,start:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),batch:'',ad:0,alc:'',fx:'',addG:'',cat:CATS[0],oil:'',size:30,bottle:'',conc:20,fix:2,age:14,mult:2,qty:1,ship:0,packs:null,msg:'',cust:'',paid:null,dedId:'',pOv:''};
+let tab='calc',C={mon:1,start:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),batch:'',ad:0,alc:'',fx:'',addG:'',cat:'__all',oil:'',size:30,bottle:'',conc:20,fix:2,age:14,mult:2,qty:1,ship:0,packs:null,msg:'',cust:'',paid:null,dedId:'',pOv:''};
 
 function calc(){
   const ok=!!(get(C.oil)&&get(C.bottle)),oil=get(C.oil)||{name:'—',cost:0,qty:0,sup:''},bt=get(C.bottle)||{cost:0},alc=get(C.alc),fx=get(C.fx);
   const sz=+C.size,oilMl=sz*C.conc/100,fxMl=sz*C.fix/100,alcMl=Math.max(0,sz-oilMl-fxMl),oilG=oilMl*D;
-  const rows=[['الزيت ('+f2(oilG)+' جم)',oilG*oil.cost/1000],['الكحول ('+f2(alcMl)+' مل)',alcMl*(alc?alc.cost:0)/1000],['المثبت ('+f2(fxMl)+' مل)',fxMl*(fx?fx.cost:0)/1000],['الزجاجة',bt.cost]];
+  const rows=[['الزيت ('+f2(oilG)+' جم × '+f2(oil.cost)+' ج/كجم)',oilG*oil.cost/1000],['الكحول ('+f2(alcMl)+' مل)',alcMl*(alc?alc.cost:0)/1000],['المثبت ('+f2(fxMl)+' مل)',fxMl*(fx?fx.cost:0)/1000],['الزجاجة',bt.cost]];
   const used=by('pack').filter(p=>C.packs[p.id]);
   used.forEach(p=>rows.push([p.name,p.cost]));
   if(+C.ship>0)rows.push(['الشحن',+C.ship]);
@@ -1604,11 +1604,12 @@ function res(){
   if(!r){el.innerHTML='<h2>النتيجة</h2><p>ابدأ بإضافة الأصناف: استخدم زر ＋ بجانب الزيت والزجاجة والكحول (أو صفحات المخزون في القائمة).</p>';return}
   const q=Math.max(1,C.qty),ready=fd(readyMs());const paidNow=C.paid==null?r.price*q:Math.min(+C.paid,r.price*q),dueNow=Math.max(0,Math.round((r.price*q-paidNow)*100)/100);
   el.innerHTML=`<h2>تفاصيل التكلفة</h2>${r.ok?'':'<div class="msg">ابدأ بإضافة الأصناف: زر ＋ بجانب الزيت والزجاجة والكحول.</div>'}${r.rows.map(x=>`<div class="row"><span>${esc(x[0])}</span><b>${f2(x[1])} ج</b></div>`).join('')}
+  ${r.ok&&!(+r.oil.cost>0)?'<div class="msg">سعر كيلو الزيت لسه مش متسجل، فتكلفة الزيت داخلة بصفر. سجّله من خانة «سعر كيلو الزيت» فوق أو من شاشة زيوت العطور، والتكلفة هتتحسب لوحدها.</div>':''}
   <div class="row"><span>إجمالي تكلفة الزجاجة</span><b class="big">${f2(r.cost)} ج</b></div>
   <div class="row"><span>سعر البيع (×${C.mult})</span><b class="big">${f2(r.price)} ج</b></div>
   <div class="row"><span>صافي الربح للزجاجة</span><b style="color:var(--ok)">${f2(r.price-r.cost)} ج</b></div>
   ${q>1?`<div class="row"><span>إجمالي ${q} زجاجات (بيع / صافي الربح)</span><b>${f2(r.price*q)} / ${f2((r.price-r.cost)*q)} ج</b></div>`:''}
-  ${r.ok?`<div class="row"><span>رصيد الزيت (قبل ← بعد البيع)</span><b>${f2(r.oil.qty)} ← ${f2(r.oil.qty-r.oilG*q)} جم</b></div>`:''}
+  ${r.ok?`<div class="row"><span>رصيد الزيت (قبل ← بعد البيع)</span><b>${f2(r.oil.qty)} ← ${f2(r.oil.qty-((r.oil.u&&String(r.oil.u).indexOf('مل')>=0)?r.oilG*q/D:r.oilG*q))} ${esc(r.oil.u||'جم')}</b></div>`:''}
   <div class="row"><span>التعتيق: بدء ← جاهز</span><b>${fd(startMs())} ← ${ready} (${ageDays()} يوم)</b></div><div class="row"><span>مورد الزيت</span><b>${esc(r.oil.sup||"—")}</b></div>
   ${agTxt(r.oil)?`<div class="row"><span>تعتيق الزيت</span><b>متعتق ${agTxt(r.oil)}</b></div>`:''}
   <div class="row"><span>العميل</span><b>${esc(C.cust||'—')}</b></div>
@@ -1620,7 +1621,8 @@ function res(){
 }
 function sell(r,q){
   if(!r.ok){C.msgT='er';C.msg='اختر زيتًا وزجاجة أولًا لتسجيل البيع';res();return}
-  const need=[[r.oil,r.oilG*q,'جم'],[r.bt,q,'']];
+  const oilUse=(r.oil.u&&String(r.oil.u).indexOf('مل')>=0)?r.oilG*q/D:r.oilG*q;
+  const need=[[r.oil,oilUse,(r.oil.u||'جم')],[r.bt,q,'']];
   if(r.alc)need.push([r.alc,r.alcMl*q,'مل']);if(r.fx)need.push([r.fx,r.fxMl*q,'مل']);
   const soft=r.used.map(p=>[p,q,'']);
   const short=need.find(([i,n])=>i.qty<n-1e-9);
@@ -1737,7 +1739,7 @@ const paidOf=s=>s.paid==null?(+s.price||0):+s.paid;
 const dueOf=s=>Math.max(0,Math.round(((+s.price||0)-paidOf(s))*100)/100);
 const agDays=o=>{if(!o||!o.ag)return null;const a=new Date(o.ag+'T00:00:00').getTime();if(!isFinite(a))return null;const t=new Date();t.setHours(0,0,0,0);const d=Math.round((t.getTime()-a)/864e5);return d<0?null:d};
 const agTxt=o=>{const d=agDays(o);return d==null?'':(d===0?'اليوم':d+' يوم')};
-const oilLabel=(o,l)=>{const dup=(l||[]).filter(x=>norm(x.name)===norm(o.name)).length>1;return norm(o.name)+(dup&&o.sup?' · '+norm(o.sup):'')+(agTxt(o)?' · متعتق '+agTxt(o):'')};
+const oilLabel=(o,l)=>{const dup=(l||[]).filter(x=>norm(x.name)===norm(o.name)).length>1;return norm(o.name)+(dup&&o.sup?' · '+norm(o.sup):'')+(agTxt(o)?' · متعتق '+agTxt(o):'')+(C.cat==='__all'&&o.cat?' · '+o.cat:'')};
 const SH=['الباتش','التاريخ','العطر','الحجم/التركيز','كمية','بيع','الدعاية','صافي الربح بعد الدعاية','جاهز في'];
 const salesRows=l=>l.map(s=>[esc(s.batch||'—'),fd(s.d),esc(s.name),esc(s.size)+' / '+s.conc+'%',s.q,f2(s.price),f2(s.ad||0),f2(s.price-s.cost-(s.ad||0)),s.ready?fd(s.ready):'—']);
 function costsHtml(l){
@@ -1922,7 +1924,7 @@ function http(method,url,headers,body){
 async function jh(method,url,headers,obj){const r=await http(method,url,Object.assign({'Content-Type':'application/json'},headers||{}),obj==null?null:JSON.stringify(obj));let j={};try{j=JSON.parse(r.text)}catch(e){}if(r.status>=400){const m=(j.error&&j.error.message)||('HTTP '+r.status);const e=new Error(m);e.code=r.status;throw e}return j}
 function syncUi(){
   const el=document.getElementById('syncSt');
-  const t={off:'☁ غير مفعّل',ok:'☁ ✓ متزامن',busy:'☁ جاري المزامنة…',pend:'☁ في انتظار النت',err:'☁ ⚠ خطأ مزامنة',out:'☁ سجّل الدخول'}[SY.st]||'';
+  const t={off:'☁ غير مفعّل',ok:'☁ ✓ متزامن',busy:'☁ جاري المزامنة…',pend:'☁ في انتظار النت',err:'☁ المزامنة متوقفة مؤقتًا',out:'☁ سجّل الدخول'}[SY.st]||'';
   if(el)el.textContent=t;const m=document.getElementById('syM');if(m)m.textContent=SY.msg||'';
 }
 function setSt(s,m){SY.st=s;SY.msg=m||'';syncUi()}
@@ -1937,9 +1939,11 @@ async function token(){
 const docUrl=()=>'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/users/'+SY.uid+'/data/pcode';
 async function cloudGet(){const t=await token();try{const j=await jh('GET',docUrl(),{Authorization:'Bearer '+t});const f=j.fields||{};return{ts:+(f.ts&&f.ts.integerValue||0),json:f.json&&f.json.stringValue||''}}catch(e){if(e.code===404)return null;throw e}}
 async function cloudPut(json,ts){const t=await token();await jh('PATCH',docUrl()+'?updateMask.fieldPaths=json&updateMask.fieldPaths=ts',{Authorization:'Bearer '+t},{fields:{json:{stringValue:json},ts:{integerValue:String(ts)}}})}
+const canAutoSync=()=>fbOn()&&!!lsg('pcode_fb')&&(Date.now()-(+lsg('pcode_syncfail')||0)>864e5);
 function netErr(e){return /failed|network|timeout|resolve|connect|Unable|offline/i.test(String(e&&e.message))||e.code===0}
 async function syncNow(opts){
   opts=opts||{};if(!fbOn()||SY.busy)return;
+  if(!opts.manual&&!canAutoSync())return;
   if(!lsg('pcode_fb')){setSt('out','سجّل الدخول لتفعيل المزامنة');return}
   SY.busy=true;setSt('busy');
   try{
@@ -1949,7 +1953,7 @@ async function syncNow(opts){
     if(!c){const ts=lts||Date.now();await cloudPut(JSON.stringify(S),ts);lss('pcode_ts',String(ts));lss('pcode_dirty','0');setSt('ok','تم رفع بياناتك للسحابة')}
     else if(c.ts>lts&&!dirty){applyCloud(c);setSt('ok','تم تحديث البيانات من السحابة')}
     else if(c.ts>lts&&dirty){
-      if(confirm('فيه بيانات أحدث على السحابة (من جهاز تاني) وفيه تعديلات عندك لسه ما اترفعتش.\nOK = استخدم نسخة السحابة (نسختك الحالية هتتحفظ كنسخة احتياطية داخل التطبيق).\nCancel = ارفع نسختك الحالية مكان السحابة.')){
+      if(opts.manual&&confirm('فيه بيانات أحدث على السحابة (من جهاز تاني) وفيه تعديلات عندك لسه ما اترفعتش.\nOK = استخدم نسخة السحابة (نسختك الحالية هتتحفظ كنسخة احتياطية داخل التطبيق).\nCancel = ارفع نسختك الحالية مكان السحابة.')){
         try{Android.putData(JSON.stringify(S))}catch(e){};try{if(window.Android)Android.saveFile('perfumes-code-before-sync-'+Date.now()+'.json',JSON.stringify(S),'application/json')}catch(e){}
         applyCloud(c);setSt('ok','تم تحديث البيانات من السحابة')}
       else{const ts=Date.now();await cloudPut(JSON.stringify(S),ts);lss('pcode_ts',String(ts));lss('pcode_dirty','0');setSt('ok','تم رفع نسختك للسحابة')}}
@@ -1958,13 +1962,13 @@ async function syncNow(opts){
   }catch(e){
     if(e.message==='NOAUTH'||/TOKEN_EXPIRED|INVALID_REFRESH|USER_NOT_FOUND|USER_DISABLED/.test(e.message)){localStorage.removeItem('pcode_fb');SY.tok=null;setSt('out','انتهت الجلسة، سجّل الدخول تاني')}
     else if(netErr(e)){setSt('pend','لا يوجد اتصال، التعديلات محفوظة على الجهاز وهتترفع لما النت يرجع')}
-    else setSt('err',String(e.message))
+    else{lss('pcode_syncfail',String(Date.now()));setSt('err','المزامنة متوقفة مؤقتًا من ناحية الخدمة. بياناتك محفوظة على جهازك وكل حاجة شغالة بدون نت.')}
   }finally{SY.busy=false}
 }
 function applyCloud(c){try{const d=JSON.parse(c.json);if(!d.items||!d.sales)return;S=d;fixS();C.packs=null;const j=JSON.stringify(S);lss('pcode_raw_priv_v1',j);try{if(window.Android)Android.putData(j)}catch(e){}lss('pcode_ts',String(c.ts));lss('pcode_dirty','0');view()}catch(e){}}
-function markDirty(){lss('pcode_ts',String(Date.now()));lss('pcode_dirty','1');if(!fbOn())return;clearTimeout(SY.timer);SY.timer=setTimeout(()=>syncNow(),2500)}
-window.addEventListener('online',()=>syncNow());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+function markDirty(){lss('pcode_ts',String(Date.now()));lss('pcode_dirty','1');if(!canAutoSync())return;clearTimeout(SY.timer);SY.timer=setTimeout(()=>syncNow(),2500)}
+window.addEventListener('online',()=>{if(canAutoSync())syncNow()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&canAutoSync())syncNow()});
 function syncCard(){
   const a=JSON.parse(lsg('pcode_fb')||'null');
   return '<div class="card"><h2>المزامنة السحابية</h2>'+(!fbOn()?'<p>المزامنة السحابية لسه ما اتفعلتش في النسخة دي.</p>':
@@ -1973,7 +1977,7 @@ function syncCard(){
 }
 function syncBind(){
   const $$=i=>document.getElementById(i);
-  if($$('syNow'))$$('syNow').onclick=()=>syncNow();
+  if($$('syNow'))$$('syNow').onclick=()=>{lss('pcode_syncfail','0');syncNow({manual:true})};
   if($$('syOut'))$$('syOut').onclick=()=>{localStorage.removeItem('pcode_fb');SY.tok=null;setSt('out');vBackup()};
   const go=async up=>{const e=$$('syE').value.trim(),p=$$('syP').value;if(!e||p.length<6){SY.msg='اكتب الإيميل وكلمة سر ٦ حروف على الأقل';syncUi();return}
     try{setSt('busy');const j=await fbAuth(up?'signUp':'signInWithPassword',{email:e,password:p,returnSecureToken:true});j.email=e;storeAuth(j);await syncNow();vBackup()}
@@ -1982,7 +1986,7 @@ function syncBind(){
   syncUi();
 }
 
-syncUi();view();syncNow();
+syncUi();view();if(canAutoSync())syncNow();
 agingImport();armReminders();
 </script>
 <script>
